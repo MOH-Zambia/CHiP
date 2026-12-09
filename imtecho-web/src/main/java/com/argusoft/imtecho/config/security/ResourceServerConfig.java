@@ -40,7 +40,10 @@ public class ResourceServerConfig extends ResourceServerConfigurerAdapter {
                 .antMatchers("/api/resource/getdata/ut_location_wise_dashboard_count").permitAll()
                 .antMatchers("/api/location/locationtypes").permitAll()
                 .antMatchers("/api/stockmanagement/**").permitAll()
-                .antMatchers("/api/**").access("#oauth2.hasScope('write')");
+                .antMatchers("/api/**").access("#oauth2.hasScope('write')")
+                // The integration API returns client records and triggers DHIS2 pushes.
+                // It had no rule, so it was open to anonymous callers.
+                .antMatchers("/chipIntegration/**").access("#oauth2.hasScope('write')");
         http.headers().frameOptions().sameOrigin();
         http.csrf().disable();
     }
