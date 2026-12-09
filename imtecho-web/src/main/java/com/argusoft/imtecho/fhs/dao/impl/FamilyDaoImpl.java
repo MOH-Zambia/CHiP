@@ -138,62 +138,63 @@ public class FamilyDaoImpl extends GenericDaoImpl<FamilyEntity, Integer> impleme
 
         queryBuilder.append("ORDER BY fam.created_on DESC");
 
-        Session session = sessionFactory.openSession();
-        NativeQuery<FamilyEntity> nativeQuery = session.createNativeQuery(queryBuilder.toString(), FamilyEntity.class)
-                .setParameter("facilityCode", facilityCode);
+        try (Session session = sessionFactory.openSession()) {
+            NativeQuery<FamilyEntity> nativeQuery = session.createNativeQuery(queryBuilder.toString(), FamilyEntity.class)
+                    .setParameter("facilityCode", facilityCode);
 
-        if (cbvId != null) {
-            nativeQuery.setParameter("cbvId",cbvId);
-        }
-
-        if (registrationStartDate != null && registrationEndDate != null){
-            nativeQuery.setParameter("registrationStartDate", startDateWithTime);
-            nativeQuery.setParameter("registrationEndDate", endDateWithTime);
-        }
-
-        if (householdId != null) {
-            nativeQuery.setParameter("householdId", householdId);
-        }
-
-        if (zoneId != null) {
-            nativeQuery.setParameter("zoneId", zoneId);
-        }
-
-        List<FamilyEntity> resultList = nativeQuery.getResultList();
-        List<HouseholdDto> households = new ArrayList<>();
-
-        for (FamilyEntity row : resultList) {
-            HouseholdDto householdDto = HouseholdMapper.getHouseholdDto(row);
-
-            if (includeMembers) {
-                String memberQueryStr = "SELECT i.unique_health_id, i.is_pregnant, i.gender, i.lmp, i.other_chronic_disease_treatment, " +
-                        "    i.chronic_disease_treatment, i.under_treatment_chronic, i.other_disability, i.other_chronic, " +
-                        "    i.physical_disability, i.chronic_disease, i.dob, i.menopause_arrived, i.hysterectomy_done, " +
-                        "    (SELECT lvfvd.value FROM listvalue_field_value_detail lvfvd WHERE lvfvd.id = i.education_status), " +
-                        "    i.mobile_number,(SELECT lvfvd.value FROM listvalue_field_value_detail lvfvd WHERE lvfvd.id = i.marital_status) as marital_status, i.passport_number, i.nrc_number, " +
-                        "    (SELECT lvfvd.value FROM listvalue_field_value_detail lvfvd WHERE lvfvd.id = cast(i.member_religion as int)) as religion, i.last_name, i.middle_name, i.first_name, i.family_planning_method, " +
-                        "    i.haemoglobin, i.weight, i.edd, i.last_method_of_contraception, i.blood_group, i.id, i.immunisation_given " +
-                        "FROM imt_member i " +
-                        "WHERE i.family_id = :householdId";
-                NativeQuery<Object[]> memberQuery = session.createNativeQuery(memberQueryStr)
-                        .setParameter("householdId", householdDto.getFamilyId());
-
-                List<Object[]> memberResultList = memberQuery.getResultList();
-                List<ClientMemberDto> members = new ArrayList<>();
-
-                for (Object memberRow : memberResultList) {
-                    members.add(ClientMemberMapper.getMemberDto((Object[]) memberRow));
-                }
-
-                householdDto.setMembers(members);
-            } else {
-                householdDto.setMembers(new ArrayList<>());
+            if (cbvId != null) {
+                nativeQuery.setParameter("cbvId",cbvId);
             }
 
-            households.add(householdDto);
-        }
+            if (registrationStartDate != null && registrationEndDate != null){
+                nativeQuery.setParameter("registrationStartDate", startDateWithTime);
+                nativeQuery.setParameter("registrationEndDate", endDateWithTime);
+            }
 
-        return households;
+            if (householdId != null) {
+                nativeQuery.setParameter("householdId", householdId);
+            }
+
+            if (zoneId != null) {
+                nativeQuery.setParameter("zoneId", zoneId);
+            }
+
+            List<FamilyEntity> resultList = nativeQuery.getResultList();
+            List<HouseholdDto> households = new ArrayList<>();
+
+            for (FamilyEntity row : resultList) {
+                HouseholdDto householdDto = HouseholdMapper.getHouseholdDto(row);
+
+                if (includeMembers) {
+                    String memberQueryStr = "SELECT i.unique_health_id, i.is_pregnant, i.gender, i.lmp, i.other_chronic_disease_treatment, " +
+                            "    i.chronic_disease_treatment, i.under_treatment_chronic, i.other_disability, i.other_chronic, " +
+                            "    i.physical_disability, i.chronic_disease, i.dob, i.menopause_arrived, i.hysterectomy_done, " +
+                            "    (SELECT lvfvd.value FROM listvalue_field_value_detail lvfvd WHERE lvfvd.id = i.education_status), " +
+                            "    i.mobile_number,(SELECT lvfvd.value FROM listvalue_field_value_detail lvfvd WHERE lvfvd.id = i.marital_status) as marital_status, i.passport_number, i.nrc_number, " +
+                            "    (SELECT lvfvd.value FROM listvalue_field_value_detail lvfvd WHERE lvfvd.id = cast(i.member_religion as int)) as religion, i.last_name, i.middle_name, i.first_name, i.family_planning_method, " +
+                            "    i.haemoglobin, i.weight, i.edd, i.last_method_of_contraception, i.blood_group, i.id, i.immunisation_given " +
+                            "FROM imt_member i " +
+                            "WHERE i.family_id = :householdId";
+                    NativeQuery<Object[]> memberQuery = session.createNativeQuery(memberQueryStr)
+                            .setParameter("householdId", householdDto.getFamilyId());
+
+                    List<Object[]> memberResultList = memberQuery.getResultList();
+                    List<ClientMemberDto> members = new ArrayList<>();
+
+                    for (Object memberRow : memberResultList) {
+                        members.add(ClientMemberMapper.getMemberDto((Object[]) memberRow));
+                    }
+
+                    householdDto.setMembers(members);
+                } else {
+                    householdDto.setMembers(new ArrayList<>());
+                }
+
+                households.add(householdDto);
+            }
+
+            return households;
+        }
     }
 
 
