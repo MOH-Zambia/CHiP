@@ -26,7 +26,8 @@
                 var $http = $injector.get('$http');
                 config.headers = config.headers || {};
                 //return for template requests
-                if (config.url.indexOf("/api/") < 0 && config.url.indexOf("/oauth/") < 0) {
+                if (config.url.indexOf("/api/") < 0 && config.url.indexOf("/oauth/") < 0
+                        && config.url.indexOf("/chipIntegration/") < 0) {
                     delete config.headers.Authorization;
                 }
                 if (config.url.indexOf("views/") >= 0) {

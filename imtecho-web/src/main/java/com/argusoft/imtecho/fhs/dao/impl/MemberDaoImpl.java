@@ -180,32 +180,33 @@ public class MemberDaoImpl extends GenericDaoImpl<MemberEntity, Integer> impleme
 
         queryBuilder.append("ORDER BY i.created_on DESC LIMIT 1000");
 
-        Session session = sessionFactory.openSession();
-        NativeQuery<Object[]> nativeQuery = session.createNativeQuery(queryBuilder.toString())
-                .setParameter("facilityCode", facilityCode)
-                .setParameter("registrationStartDate", registrationStartDate)
-                .setParameter("registrationEndDate", registrationEndDate);
+        try (Session session = sessionFactory.openSession()) {
+            NativeQuery<Object[]> nativeQuery = session.createNativeQuery(queryBuilder.toString())
+                    .setParameter("facilityCode", facilityCode)
+                    .setParameter("registrationStartDate", registrationStartDate)
+                    .setParameter("registrationEndDate", registrationEndDate);
 
-        if (cbvId != null) {
-            nativeQuery.setParameter("cbvId", cbvId);
+            if (cbvId != null) {
+                nativeQuery.setParameter("cbvId", cbvId);
+            }
+
+            if (householdId != null) {
+                nativeQuery.setParameter("householdId", householdId);
+            }
+
+            if (zoneId != null) {
+                nativeQuery.setParameter("zoneId", zoneId);
+            }
+
+            List<Object[]> resultList = nativeQuery.getResultList();
+            List<ClientMemberDto> members = new ArrayList<>();
+
+            for (Object[] row : resultList) {
+                members.add(ClientMemberMapper.getMemberDto(row));
+            }
+
+            return members;
         }
-
-        if (householdId != null) {
-            nativeQuery.setParameter("householdId", householdId);
-        }
-
-        if (zoneId != null) {
-            nativeQuery.setParameter("zoneId", zoneId);
-        }
-
-        List<Object[]> resultList = nativeQuery.getResultList();
-        List<ClientMemberDto> members = new ArrayList<>();
-
-        for (Object[] row : resultList) {
-            members.add(ClientMemberMapper.getMemberDto(row));
-        }
-
-        return members;
     }
 
 
@@ -1312,35 +1313,36 @@ public class MemberDaoImpl extends GenericDaoImpl<MemberEntity, Integer> impleme
 
         queryBuilder.append("ORDER BY m.created_on DESC");
 
-        Session session = sessionFactory.openSession();
-        NativeQuery<Object[]> nativeQuery = session.createNativeQuery(queryBuilder.toString())
-                .setParameter("facilityCode", facilityCode);
+        try (Session session = sessionFactory.openSession()) {
+            NativeQuery<Object[]> nativeQuery = session.createNativeQuery(queryBuilder.toString())
+                    .setParameter("facilityCode", facilityCode);
 
-        if (startDateWithTime != null && endDateWithTime != null) {
-            nativeQuery.setParameter("serviceStartDate", startDateWithTime);
-            nativeQuery.setParameter("serviceEndDate", endDateWithTime);
+            if (startDateWithTime != null && endDateWithTime != null) {
+                nativeQuery.setParameter("serviceStartDate", startDateWithTime);
+                nativeQuery.setParameter("serviceEndDate", endDateWithTime);
+            }
+
+            if (cbvId != null) {
+                nativeQuery.setParameter("cbvId", cbvId);
+            }
+
+            if (householdId != null) {
+                nativeQuery.setParameter("householdId", householdId);
+            }
+
+            if (zoneId != null) {
+                nativeQuery.setParameter("zoneId", zoneId);
+            }
+
+            List<Object[]> resultList = nativeQuery.getResultList();
+            List<ReferralDto> referrals = new ArrayList<>();
+
+            for (Object[] row : resultList) {
+                referrals.add(ReferralMapper.getReferralDto(row));
+            }
+
+            return referrals;
         }
-
-        if (cbvId != null) {
-            nativeQuery.setParameter("cbvId", cbvId);
-        }
-
-        if (householdId != null) {
-            nativeQuery.setParameter("householdId", householdId);
-        }
-
-        if (zoneId != null) {
-            nativeQuery.setParameter("zoneId", zoneId);
-        }
-
-        List<Object[]> resultList = nativeQuery.getResultList();
-        List<ReferralDto> referrals = new ArrayList<>();
-
-        for (Object[] row : resultList) {
-            referrals.add(ReferralMapper.getReferralDto(row));
-        }
-
-        return referrals;
     }
 
     /**
@@ -2036,34 +2038,35 @@ public class MemberDaoImpl extends GenericDaoImpl<MemberEntity, Integer> impleme
 
         queryBuilder.append("ORDER BY m.created_on DESC");
 
-        Session session = sessionFactory.openSession();
-        NativeQuery<Object[]> nativeQuery = session.createNativeQuery(queryBuilder.toString())
-                .setParameter("facilityCode", facilityCode);
+        try (Session session = sessionFactory.openSession()) {
+            NativeQuery<Object[]> nativeQuery = session.createNativeQuery(queryBuilder.toString())
+                    .setParameter("facilityCode", facilityCode);
 
-        if (startDateWithTime != null && endDateWithTime != null) {
-            nativeQuery.setParameter("serviceStartDate", startDateWithTime);
-            nativeQuery.setParameter("serviceEndDate", endDateWithTime);
+            if (startDateWithTime != null && endDateWithTime != null) {
+                nativeQuery.setParameter("serviceStartDate", startDateWithTime);
+                nativeQuery.setParameter("serviceEndDate", endDateWithTime);
+            }
+
+            if (cbvId != null) {
+                nativeQuery.setParameter("cbvId", cbvId);
+            }
+
+            if (householdId != null) {
+                nativeQuery.setParameter("householdId", householdId);
+            }
+
+            if (zoneId != null) {
+                nativeQuery.setParameter("zoneId", zoneId);
+            }
+
+            List<Object[]> resultList = nativeQuery.getResultList();
+            List<ReferredPatientsDto> referrals = new ArrayList<>();
+
+            for (Object[] row : resultList) {
+                referrals.add(ReferredPatientsMapper.getReferredPatientsDto(row));
+            }
+
+            return referrals;
         }
-
-        if (cbvId != null) {
-            nativeQuery.setParameter("cbvId", cbvId);
-        }
-
-        if (householdId != null) {
-            nativeQuery.setParameter("householdId", householdId);
-        }
-
-        if (zoneId != null) {
-            nativeQuery.setParameter("zoneId", zoneId);
-        }
-
-        List<Object[]> resultList = nativeQuery.getResultList();
-        List<ReferredPatientsDto> referrals = new ArrayList<>();
-
-        for (Object[] row : resultList) {
-            referrals.add(ReferredPatientsMapper.getReferredPatientsDto(row));
-        }
-
-        return referrals;
     }
 }
